@@ -405,7 +405,7 @@
       transition:slide={{ duration: 300 }}
     >
       <div class="flex flex-row justify-between items-center">
-        <h1 class="text-xl font-bold p-4">current colors</h1>
+        <h1 class="text-xl font-semibold p-4">current colors</h1>
         <a
           href="https://oklch.fyi/"
           class="p-4 flex opacity-70 hover:opacity-100 transition-opacity duration-200 hover:underline"

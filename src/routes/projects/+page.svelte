@@ -56,7 +56,7 @@
     use:spotlight
     class="spotlight bg-black/30 border border-white/30 bg-blend-darken w-full sm:flex-1 sm:min-w-0"
   >
-    <h1 class="font-bold p-4 text-3xl text-center text-white/90">web</h1>
+    <h1 class="font-semibold p-4 text-3xl text-center text-white/90">web</h1>
     <hr class="w-full text-white/30" />
     <div
       class="flex flex-col divide-y divide-white/30 sm:[&>*:nth-child(2n+1):last-child]:col-span-2"
@@ -70,7 +70,7 @@
     use:spotlight
     class="spotlight bg-black/30 border border-white/30 bg-blend-darken w-full sm:flex-1 sm:min-w-0"
   >
-    <h1 class="font-bold p-4 text-3xl text-center text-white/90">desktop</h1>
+    <h1 class="font-semibold p-4 text-3xl text-center text-white/90">desktop</h1>
     <hr class="w-full text-white/30" />
     <div
       class="flex flex-col divide-y divide-white/30 sm:[&>*:nth-child(2n+1):last-child]:col-span-2"
@@ -84,7 +84,7 @@
     use:spotlight
     class="spotlight bg-black/30 border border-white/30 bg-blend-darken w-full sm:flex-1 sm:min-w-0"
   >
-    <h1 class="font-bold p-4 text-3xl text-center text-white/90">other</h1>
+    <h1 class="font-semibold p-4 text-3xl text-center text-white/90">other</h1>
     <hr class="w-full text-white/30" />
     <div class="p-3">
       <i class="opacity-50 text-center w-full">nothing here yet</i>

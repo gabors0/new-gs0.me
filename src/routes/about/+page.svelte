@@ -74,7 +74,7 @@
     use:spotlight
     class="spotlight flex flex-col bg-black/30 border border-white/30 bg-blend-darken fade-left"
   >
-    <h1 class="font-bold p-3 text-2xl text-center text-white/90">about me</h1>
+    <h1 class="font-semibold p-3 text-2xl text-center text-white/90">about me</h1>
     <hr class="w-full text-white/30" />
     <div class="p-8 opacity-70 text-lg">
       <p>
@@ -92,7 +92,7 @@
     use:spotlight
     class="spotlight flex flex-col bg-black/30 border border-white/30 bg-blend-darken fade-right"
   >
-    <h1 class="font-bold p-3 text-2xl text-center text-white/90">
+    <h1 class="font-semibold p-3 text-2xl text-center text-white/90">
       about this site
     </h1>
     <hr class="w-full text-white/30" />
@@ -161,7 +161,7 @@
         <a
           class="hover:underline decoration-2 underline-offset-4"
           target="_blank"
-          href="https://fonts.google.com/specimen/Ubuntu">Ubuntu</a
+          href="https://fonts.google.com/specimen/Ubuntu+Sans">Ubuntu Sans</a
         >
       </div>
       <div

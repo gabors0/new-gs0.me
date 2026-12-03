@@ -173,7 +173,7 @@
 <div class="bg-blend-darken w-full sm:flex-1 sm:min-w-0">
   <div class="flex flex-row items-center justify-between">
     <div class="flex min-w-0 flex-wrap items-center">
-      <h1 class="font-bold pl-4 pr-2 pt-4 break-words min-w-0 text-2xl text-white/90">{title}</h1>
+      <h1 class="font-semibold pl-4 pr-2 pt-4 break-words min-w-0 text-2xl text-white/90">{title}</h1>
       <span class="bg-white/10 text-white/70 text-xl rounded-sm px-1.5 mt-4"
         >{license}</span
       >

@@ -220,7 +220,7 @@
     }
 
     :global(html) {
-        @apply font-ubuntu font-normal;
+        @apply font-ubuntu font-medium;
         min-height: 100%;
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
