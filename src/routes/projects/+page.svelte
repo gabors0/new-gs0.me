@@ -26,7 +26,7 @@
       license: "MIT",
       description:
         "a startpage for theo browne's unduck (duckduckgo's bangs but faster). mostly for browsers that don't allow setting a custom search engine, like the one in the steam overlay",
-      link: "https://search.gs0.me",
+      link: "https://start.gs0.me",
       repo: "unduck-startpage",
       stack: "svelte,tailwind,vercel",
     },
