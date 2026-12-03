@@ -7,7 +7,7 @@
       title: "lfm-tools",
       license: "MIT",
       description:
-        "a last.fm toolbox in the spirit of open scrobbler. scrobble tracks and whole albums manually, find duplicate scrobbles, export your history, and clear or restore your loved tracks",
+        "a last.fm toolbox in the spirit of open scrobbler. scrobble tracks and whole albums manually, find duplicate scrobbles, export your history, and clear or restore your loved tracks. sadly it only partly works now since last.fm needs pro for full api usage",
       link: "https://lfmtools.gs0.me",
       repo: "lfm-tools",
       stack: "nextjs,react,tailwind,vercel",

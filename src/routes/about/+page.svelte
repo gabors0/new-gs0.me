@@ -82,7 +82,7 @@
         currently mainly learning frontend since I love UI design!
       </p>
       <br />
-      <p>I'm also into ai, cars, photography, audio stuff and I love tinkering.</p>
+      <p>I'm also into ai, coffee, cars, photography, audio stuff and I love tinkering.</p>
       <br />
       <i>I might also be in desperate need of project ideas</i>
     </div>
@@ -97,7 +97,7 @@
     </h1>
     <hr class="w-full text-white/30" />
     <!--//////////////////-->
-    <p class="p-3 text-center text-lg opacity-70">technologies used</p>
+    <p class="p-3 text-center text-lg opacity-70"></p>
     <div class="flex md:flex-row flex-col justify-between">
       <div
         class="flex items-center justify-center gap-x-1.5 md:w-full text-4xl text-center px-3 pt-3 pb-6"
