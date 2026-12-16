@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { getContext } from "svelte";
-  import { fade, slide } from "svelte/transition";
+  import { slide } from "svelte/transition";
+  import { cubicOut } from "svelte/easing";
   import { spotlight } from "$lib/actions/spotlight.js";
   import CounterDigit from "$lib/CounterDigit.svelte";
   import githubIcon from "$lib/assets/icons/github.svg";
@@ -30,63 +31,42 @@
     return () => clearInterval(interval);
   });
 
-  // signal username display
-  let isSignalVisible = $state(false);
-  let didHoverRevealSignal = false;
+  // copy signal / email, briefly swap the heading to "copied!"
+  const SIGNAL_USERNAME = "gabors.99";
+  const EMAIL = "gabors0@proton.me";
+  let isCopied = $state(false);
+  let copiedTimeout: ReturnType<typeof setTimeout> | undefined;
 
-  function previewSignal() {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || isSignalVisible) return;
-    isEmailVisible = false;
-    didHoverRevealEmail = false;
-    isSignalVisible = true;
-    didHoverRevealSignal = true;
+  function copyAndFlash(text: string) {
+    copyToClipboard(text);
+    isCopied = true;
+    clearTimeout(copiedTimeout);
+    copiedTimeout = setTimeout(() => (isCopied = false), 1500);
   }
 
-  function clearSignalPreview() {
-    if (!didHoverRevealSignal) return;
-    isSignalVisible = false;
-    didHoverRevealSignal = false;
+  const SIGNAL_LINK = "https://signal.me/#eu/wpiSQkKZ7v1flDtGNMFgQ6D8Z7OQeyn-ZwaBk9l51jll0JeUuGJFT4eBeRtDvCg9";
+
+  function openSignal() {
+    window.open(SIGNAL_LINK, "_blank", "noopener");
   }
 
-  function toggleSignal() {
-    isEmailVisible = false;
-    didHoverRevealEmail = false;
-    if (didHoverRevealSignal) {
-      didHoverRevealSignal = false;
-      return;
+  function openMail() {
+    window.location.href = `mailto:${EMAIL}`;
+  }
+
+  $effect(() => () => clearTimeout(copiedTimeout));
+
+  // blur + lift in, blur + drop out
+  function swap(node: Element, { y = 6, duration = 220 } = {}) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return { duration: 120, css: (t: number) => `opacity: ${t}` };
     }
-    isSignalVisible = !isSignalVisible;
-  }
-
-  // mail display
-  let isEmailVisible = $state(false);
-  let didHoverRevealEmail = false;
-
-  function previewEmail() {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || isEmailVisible) return;
-
-    isSignalVisible = false;
-    didHoverRevealSignal = false;
-    isEmailVisible = true;
-    didHoverRevealEmail = true;
-  }
-
-  function clearEmailPreview() {
-    if (!didHoverRevealEmail) return;
-
-    isEmailVisible = false;
-    didHoverRevealEmail = false;
-  }
-
-  function toggleEmail() {
-    isSignalVisible = false;
-    didHoverRevealSignal = false;
-    if (didHoverRevealEmail) {
-      didHoverRevealEmail = false;
-      return;
-    }
-
-    isEmailVisible = !isEmailVisible;
+    return {
+      duration,
+      easing: cubicOut,
+      css: (t: number, u: number) =>
+        `opacity: ${t}; transform: translateY(${u * y}px); filter: blur(${u * 4}px);`,
+    };
   }
   
   //colors menu
@@ -211,60 +191,24 @@
     </div>
     <div class="flex flex-row justify-between items-center gap-x-1 mb-0.5">
         <h1
-          class="grid font-suse-mono font-light text-2xl sm:text-3xl min-w-0 transition-[letter-spacing] {isEmailVisible || isSignalVisible
+          class="group grid font-suse-mono font-light text-2xl sm:text-3xl min-w-0 whitespace-nowrap transition-[letter-spacing] {isCopied
             ? ''
             : 'hover:tracking-wider'}"
         >
-          <a
-            href={isEmailVisible ? 'mailto:gabors0@proton.me' : undefined}
-            tabindex={isEmailVisible ? undefined : -1}
-            class="col-start-1 row-start-1 inline-flex whitespace-nowrap"
-            class:group={!isSignalVisible}
-          >
-            <span class="inline-flex">
-              <span
-                aria-hidden={!isSignalVisible}
-                class="inline-block overflow-hidden bg-linear-to-b from-white/90 to-white/60 bg-clip-text text-transparent transition-[width] duration-150 motion-reduce:transition-none"
-                style:width={isSignalVisible ? '1ch' : '0ch'}
-              >@</span>
-              <span class="relative inline-block">
+          {#key isCopied}
+            <span class="relative inline-block col-start-1 row-start-1 justify-self-start" transition:swap>
               <span class="bg-linear-to-b from-white/90 to-white/60 bg-clip-text text-transparent">
-                gabors
+                {isCopied ? "copied!" : "gabors0"}
               </span>
               <span
                 aria-hidden="true"
                 class="absolute inset-0 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100"
               >
-                gabors
-              </span>
-              </span>
-              <span class="inline-grid">
-                {#if isSignalVisible}
-                  <span class="col-start-1 row-start-1" transition:fade={{ duration: 150 }}>
-                    <span class="bg-linear-to-b from-white/90 to-white/60 bg-clip-text text-transparent">.99</span>
-                  </span>
-                {:else}
-                  <span class="inline-flex col-start-1 row-start-1" transition:fade={{ duration: 150 }}>
-                    <span class="relative inline-block">
-                      <span class="bg-linear-to-b from-white/90 to-white/60 bg-clip-text text-transparent">0</span>
-                      <span aria-hidden="true" class="absolute inset-0 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">0</span>
-                    </span>
-                    {#if isEmailVisible}
-                      <span class="inline-block" transition:fade={{ duration: 150 }}>
-                        <span class="relative inline-block">
-                          <span class="bg-linear-to-b from-white/90 to-white/60 bg-clip-text text-transparent">@proton.me</span>
-                          <span
-                            aria-hidden="true"
-                            class="absolute inset-0 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100"
-                          >@proton.me</span>
-                        </span>
-                      </span>
-                    {/if}
-                  </span>
-                {/if}
+                {isCopied ? "copied!" : "gabors0"}
               </span>
             </span>
-          </a>
+          {/key}
+          <span class="sr-only" aria-live="polite">{isCopied ? "copied to clipboard" : ""}</span>
         </h1>
         <div class="hidden sm:flex shrink-0 flex-row justify-end gap-x-1">
         <a
@@ -290,23 +234,20 @@
           <img src={kofiIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" />
         </a>
           <button
-            aria-label="show Signal username"
-            title="@gabors.99"
-            aria-pressed={isSignalVisible}
+            aria-label="copy Signal username, double-click to open in Signal"
+            title="@gabors.99 (click to copy, double-click to open)"
             class="cursor-pointer"
-            onmouseenter={previewSignal}
-            onmouseleave={clearSignalPreview}
-            onclick={toggleSignal}
+            onclick={() => copyAndFlash(SIGNAL_USERNAME)}
+            ondblclick={openSignal}
           >
             <img src={signalIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" />
           </button>
           <button
-            aria-label="send an email"
-            title="gabors0@proton.me"
+            aria-label="copy email address, double-click to send an email"
+            title="gabors0@proton.me (click to copy, double-click to email)"
             class="cursor-pointer"
-            onmouseenter={previewEmail}
-            onmouseleave={clearEmailPreview}
-            onclick={toggleEmail}
+            onclick={() => copyAndFlash(EMAIL)}
+            ondblclick={openMail}
             ><img src={emailIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" /></button
           >
       </div>
@@ -354,19 +295,20 @@
         <img src={kofiIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" />
       </a>
         <button
-          aria-label="show Signal username"
-          title="@gabors.99"
-          aria-pressed={isSignalVisible}
+          aria-label="copy Signal username, double-tap to open in Signal"
+          title="@gabors.99 (tap to copy, double-tap to open)"
           class="cursor-pointer"
-          onclick={toggleSignal}
+          onclick={() => copyAndFlash(SIGNAL_USERNAME)}
+          ondblclick={openSignal}
         >
           <img src={signalIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" />
         </button>
         <button
-          aria-label="send an email"
-          title="gabors0@proton.me"
+          aria-label="copy email address, double-tap to send an email"
+          title="gabors0@proton.me (tap to copy, double-tap to email)"
           class="cursor-pointer"
-          onclick={toggleEmail}
+          onclick={() => copyAndFlash(EMAIL)}
+          ondblclick={openMail}
           ><img src={emailIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" /></button
         >
   </div>
