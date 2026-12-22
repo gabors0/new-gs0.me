@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-    budapestSun, encodeGamma, horizonInk, legibility, overcast, phaseMinute, PHASES, phaseSky, skyAt, STOPS, sunHeight, toLinearRgb,
+    budapestSun, encodeGamma, horizonInk, legibility, overcast, phaseMinute, PHASES, phaseSky, skyAt, STOPS, sunHeight, toLinearRgb, toOklch,
     type Sky,
 } from "./sky.ts";
 
@@ -67,6 +67,11 @@ test("text is readable under any cloud cover", () => {
             assertReadable(overcast(sky, cover), `minute ${now}, ${cover}% clouds`);
         }
     }
+});
+
+test("oklch numbers round-trip", () => {
+    assert.equal(toOklch(phaseSky("day")[0]), "0.40 0.13 256");
+    assert.equal(toOklch(phaseSky("sunset")[3]), "0.66 0.14 55");
 });
 
 test("clouds only dull the sky past half cover", () => {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { getContext } from "svelte";
-  import { slide } from "svelte/transition";
+  import { fade, slide } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import { spotlight } from "$lib/actions/spotlight.js";
   import CounterDigit from "$lib/CounterDigit.svelte";
@@ -364,11 +364,17 @@
           <span><span class="text-hint">c</span>louds</span>
         </label>
       </div>
-      {#if sky.realCover !== null}
-        <p class="flex flex-row justify-between gap-x-4 px-4 pb-3 text-sm opacity-soft">
-          <span>{sky.realCover}% cloud cover near me</span>
-          <a href="https://open-meteo.com/" target="_blank" class="hover:underline">open-meteo</a>
-        </p>
+      {#if sky.follow === "yours" || sky.realCover !== null}
+        <div class="grid px-4 pb-3 text-sm opacity-soft *:col-start-1 *:row-start-1">
+          {#if sky.follow === "yours"}
+            <p in:fade={{ duration: 300, delay: 300 }} out:fade={{ duration: 300 }}>average day, {formatMinute(sky.sun.rise)} to {formatMinute(sky.sun.set)}</p>
+          {:else}
+            <p class="flex flex-row justify-between gap-x-4" in:fade={{ duration: 300, delay: 300 }} out:fade={{ duration: 300 }}>
+              <span>{sky.realCover}% cloud cover near me</span>
+              <a href="https://open-meteo.com/" target="_blank" class="hover:underline">open-meteo</a>
+            </p>
+          {/if}
+        </div>
       {/if}
     </div>
   {/if}

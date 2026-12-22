@@ -190,14 +190,22 @@ export const toHex = (color: Color) =>
 export const needsStrongShade = (phase: Phase, cloudCover: number) =>
     phase === "day" || (phase === "golden hour" && cloudCover > 50);
 
+/** Just the numbers of an oklch() color: "0.40 0.13 256". */
+export function toOklch([l, a, b]: Color, digits = 2) {
+    const hue = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+    return `${l.toFixed(digits)} ${Math.hypot(a, b).toFixed(digits)} ${Number(hue.toFixed(digits - 2))}`;
+}
+
 /** The custom properties that app.css builds the background and text colors from. */
 export function skyVars(sky: Sky, strongShade: boolean): Record<string, string> {
     const { panel, dim, soft, hint, spotlight, shade } = legibility(sky);
     return {
         ...Object.fromEntries(sky.map((color, i) => [
             `--sky-${i}`,
-            toHex(color), // some browsers tint their UI from this and can't read oklab()
+            `oklch(${toOklch(color, 4)})`,
         ])),
+        // Some browsers tint their UI from the page background and can't read oklch().
+        "--sky-edge": toHex(sky[0]),
         "--panel-alpha": panel.toFixed(3),
         "--dim-alpha": dim.toFixed(3),
         "--soft-alpha": soft.toFixed(3),

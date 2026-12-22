@@ -55,7 +55,23 @@
     "M" + Array.from({ length: 97 }, (_, i) => `${x(i * 15)},${sunY(i * 15)}`).join("L"),
   );
   let horizon = $derived(y(0));
-  let isUp = $derived(sunHeight({ rise, set }, shown.current) > 0);
+  // 0 = sun, 1 = moon. Turns over the ~50 minutes around the horizon.
+  let night = $derived.by(() => {
+    const t = Math.max(0, Math.min(1, 0.5 - sunHeight({ rise, set }, shown.current) / 0.2));
+    return t * t * (3 - 2 * t);
+  });
+  // A shadow slides over the disc from the top right to carve out the crescent.
+  let bite = $derived(13 - 9 * night);
+
+  // Fades while closing the gap, in step with the panorama.
+  function collapse(node: HTMLElement) {
+    const full = node.offsetHeight;
+    return {
+      duration: prefersReducedMotion.current ? 0 : FADE,
+      easing: cubicInOut,
+      css: (t: number) => `height: ${t * full}px; opacity: ${Math.max(0, 2 * t - 1)};`,
+    };
+  }
 
   function paint(canvas: HTMLCanvasElement) {
     const context = canvas.getContext("2d")!;
@@ -120,6 +136,10 @@
         <stop offset="30%" stop-color="#c8d7ff" stop-opacity="0.3" />
         <stop offset="100%" stop-color="#c8d7ff" stop-opacity="0" />
       </radialGradient>
+      <mask id="crescent" maskUnits="userSpaceOnUse" x="-10" y="-10" width="20" height="20">
+        <rect x="-10" y="-10" width="20" height="20" fill="white" />
+        <circle cx={bite} cy={-bite} r="7.5" fill="black" />
+      </mask>
     </defs>
     <rect class="water" y={horizon} {width} height={Math.max(0, height - horizon)} />
     <line class="horizon" x2={width} y1={horizon} y2={horizon} />
@@ -128,13 +148,12 @@
       <circle class="now" cx={x(sky.sun.now)} cy={sunY(sky.sun.now)} r="3" />
     {/if}
     <g transform="translate({x(shown.current)} {sunY(shown.current)})">
-      {#if isUp}
-        <circle r="18" fill="url(#sun-glow)" />
+      <circle r="18" fill="url(#sun-glow)" opacity={1 - night} />
+      <circle r="16" fill="url(#moon-glow)" opacity={night} />
+      <g mask="url(#crescent)">
         <circle r="9" fill="#fff6d6" />
-      {:else}
-        <circle r="16" fill="url(#moon-glow)" />
-        <path d="M3,-8.5A9,9 0 1 0 8.5,3A7,7 0 0 1 3,-8.5Z" fill="#e8ecf8" />
-      {/if}
+        <circle r="9" fill="#e8ecf8" opacity={night} />
+      </g>
     </g>
   </svg>
   <!-- Keyboard and screen reader access; the frame handles pointers. -->
@@ -150,7 +169,7 @@
   />
 </div>
 {#if sky.follow === "mine"}
-  <div class="times text-dim" aria-label="sunrise and sunset near me">
+  <div class="times text-dim" transition:collapse aria-label="sunrise and sunset near me">
     <span style:left="{(rise / 1440) * 100}%">{formatMinute(sky.sun.rise)}</span>
     <span style:left="{(set / 1440) * 100}%">{formatMinute(sky.sun.set)}</span>
   </div>

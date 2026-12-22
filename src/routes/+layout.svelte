@@ -253,7 +253,7 @@
         min-height: 100%;
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
-        background-color: var(--sky-0);
+        background-color: var(--sky-edge);
     }
 
     /* A fixed layer avoids iOS background-attachment repaint/size issues. */
@@ -282,7 +282,7 @@
 
         min-height: 100dvh;
         isolation: isolate;
-        background-color: var(--sky-0);
+        background-color: var(--sky-edge);
     }
 
     .safari-tint {

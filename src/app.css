@@ -74,6 +74,7 @@
 @property --sky-1 { syntax: "<color>"; inherits: true; initial-value: #080d1b; }
 @property --sky-2 { syntax: "<color>"; inherits: true; initial-value: #0e1829; }
 @property --sky-3 { syntax: "<color>"; inherits: true; initial-value: #152438; }
+@property --sky-edge { syntax: "<color>"; inherits: true; initial-value: #05060e; }
 @property --panel-alpha { syntax: "<number>"; inherits: true; initial-value: 0.3; }
 @property --dim-alpha { syntax: "<number>"; inherits: true; initial-value: 0.5; }
 @property --spotlight-alpha { syntax: "<number>"; inherits: true; initial-value: 0.05; }
@@ -89,7 +90,7 @@
     var(--sky-2) 75%,
     var(--sky-3) 100%
   );
-  transition-property: --sky-0, --sky-1, --sky-2, --sky-3, --panel-alpha, --dim-alpha, --soft-alpha, --hint-alpha,
+  transition-property: --sky-0, --sky-1, --sky-2, --sky-3, --sky-edge, --panel-alpha, --dim-alpha, --soft-alpha, --hint-alpha,
     --spotlight-alpha, --shade-alpha;
   transition-duration: 0.8s;
 }

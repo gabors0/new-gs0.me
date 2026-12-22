@@ -3,7 +3,7 @@
   import { spotlight } from "$lib/actions/spotlight.js";
   import Cat from "$lib/Cat.svelte";
   import SectionTitle from "$lib/SectionTitle.svelte";
-  import { horizonInk, toHex, type SkyContext } from "$lib/sky";
+  import { horizonInk, toOklch, type SkyContext } from "$lib/sky";
   import Spinner from "$lib/Spinner.svelte";
 
   const sky = getContext<SkyContext>("sky");
@@ -188,16 +188,23 @@
     </div>
 
     <!--//////////////////-->
-    <SectionTitle title="colors used" />
+    <SectionTitle title="colors used">
+      (<a
+        href="https://oklch.fyi/"
+        target="_blank"
+        class="font-suse-mono hover:text-white/90 hover:underline decoration-2 underline-offset-4 transition-colors"
+        >oklch</a
+      >)
+    </SectionTitle>
     <div class="flex md:flex-row flex-col justify-between">
       <div
         class="flex flex-col lg:flex-row items-center justify-center flex-wrap gap-y-3 gap-x-3 md:w-full text-4xl text-center p-3"
       >
-        <span class="bg-white text-black">#ffffff</span>
-        <span class="bg-black text-white">#000000</span>
-        <span class="sky-swatch flex flex-col" title="the current sky, top to bottom">
-          <span>{toHex(sky.colors[0])}</span>
-          <span style:color={horizonInk(sky.colors)}>{toHex(sky.colors[3])}</span>
+        <span class="bg-white text-black px-2">1 0 0</span>
+        <span class="bg-black text-white px-2">0 0 0</span>
+        <span class="sky-swatch flex flex-col px-2 tabular-nums whitespace-nowrap" title="the current sky, top to bottom">
+          <span>{toOklch(sky.colors[0])}</span>
+          <span style:color={horizonInk(sky.colors)}>{toOklch(sky.colors[3])}</span>
         </span>
       </div>
     </div>
