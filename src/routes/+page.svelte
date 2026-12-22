@@ -318,7 +318,7 @@
 <div bind:this={skyMenu} class="sky-menu fixed flex flex-col items-start">
   <div class="sky-controls *:text-lift flex flex-row items-center gap-x-2">
     <button
-      class="cursor-pointer text-hint hover:text-white hover:underline underline-offset-4 transition-colors duration-200"
+      class="cursor-pointer text-hint hover:text-white transition-colors duration-200"
       title="next sky"
       onclick={sky.next}
     >
@@ -326,7 +326,7 @@
     </button>
     <span class="text-hint select-none" aria-hidden="true">•</span>
     <button
-      class="cursor-pointer text-hint hover:text-white hover:underline underline-offset-4 transition-colors duration-200"
+      class="cursor-pointer text-hint hover:text-white transition-colors duration-200"
       title="choose a sky"
       aria-expanded={isSkyPickerOpen}
       aria-controls="sky-picker"

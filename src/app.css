@@ -112,6 +112,9 @@
 @utility text-dim {
   color: rgb(255 255 255 / var(--dim-alpha));
 }
+@utility text-soft {
+  color: rgb(255 255 255 / var(--soft-alpha));
+}
 @utility text-hint {
   color: rgb(255 255 255 / var(--hint-alpha));
 }

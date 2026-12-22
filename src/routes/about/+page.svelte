@@ -192,7 +192,7 @@
       (<a
         href="https://oklch.fyi/"
         target="_blank"
-        class="font-suse-mono hover:text-white/90 hover:underline decoration-2 underline-offset-4 transition-colors"
+        class="hover:text-white hover:underline decoration-2 underline-offset-4 transition-colors"
         >oklch</a
       >)
     </SectionTitle>

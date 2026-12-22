@@ -205,7 +205,7 @@
 >
     <a
         href={resolve('/')}
-        class="group p-5 cursor-pointer hover:text-white hover:underline underline-offset-4
+        class="group p-5 cursor-pointer hover:text-white
     {page.url.pathname === '/' ? 'text-white' : 'text-dim'}"
         >/<span
             class="group-hover:text-white! transition-colors duration-100 {page
@@ -216,7 +216,7 @@
     >
     <a
         href={resolve('/projects')}
-        class="group p-5 cursor-pointer hover:text-white hover:underline underline-offset-4 {page
+        class="group p-5 cursor-pointer hover:text-white {page
             .url.pathname === '/projects'
             ? 'text-white'
             : 'text-dim'}"
@@ -229,7 +229,7 @@
     >
     <a
         href={resolve('/about')}
-        class="group p-5 cursor-pointer hover:text-white hover:underline underline-offset-4 {page
+        class="group p-5 cursor-pointer hover:text-white {page
             .url.pathname === '/about'
             ? 'text-white'
             : 'text-dim'}"

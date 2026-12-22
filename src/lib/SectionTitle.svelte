@@ -10,7 +10,7 @@
     aria-hidden="true"
     class="flex-1 border-t border-white/30"
   ></span>
-  <span class="shrink-0 px-3 py-3 text-lg opacity-soft"
+  <span class="shrink-0 px-3 py-3 text-lg text-soft"
     >{title}
     {@render children?.()}</span
   >
