@@ -37,11 +37,19 @@
       title: "SLOPP",
       license: "GPL-3.0",
       description:
-        "a xampp clone remade with rust using gpui for school use",
+        "a xampp clone written in with rust using gpui for school use",
       link: "https://slopp.gs0.me",
       repo: "slopp",
       stack: "rust",
     },
+    {
+      title: "instally",
+      license: "MIT",
+      description: "a macOS-style drag-and-drop appimage installer for linux made with anomalyco/rune",
+      link: "",
+      repo: "instally",
+      stack: "rust",
+    }
   ];
 </script>
 
@@ -80,7 +88,7 @@
       {/each}
     </div>
   </div>
-  <div
+  <!-- <div
     use:spotlight
     class="spotlight bg-black/30 border border-white/30 bg-blend-darken w-full sm:flex-1 sm:min-w-0"
   >
@@ -89,7 +97,7 @@
     <div class="p-3">
       <i class="opacity-50 text-center w-full">nothing here yet</i>
     </div>
-  </div>
+  </div> -->
 </div>
 
 <style>
