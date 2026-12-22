@@ -170,11 +170,11 @@
   });
 </script>
 
-<div class="bg-blend-darken w-full sm:flex-1 sm:min-w-0">
+<div class="w-full sm:flex-1 sm:min-w-0">
   <div class="flex flex-row items-center justify-between">
     <div class="flex min-w-0 flex-wrap items-center">
       <h1 class="font-semibold pl-4 pr-2 pt-4 break-words min-w-0 text-2xl text-white/90">{title}</h1>
-      <span class="bg-white/10 text-white/70 text-xl rounded-sm px-1.5 mt-4"
+      <span class="bg-white/10 text-white/90 text-xl rounded-sm px-1.5 mt-4"
         >{license}</span
       >
     </div>
@@ -186,7 +186,7 @@
           href={item.href}
           target="_blank"
           title={item.title}
-          class="opacity-70 hover:opacity-100 transition-opacity"
+          class="opacity-soft hover:opacity-100 transition-opacity"
         >
           <svg
             class="svgIcon"
@@ -207,9 +207,9 @@
       <!-- eslint-enable svelte/no-navigation-without-resolve -->
     </div>
   </div>
-  <p class="px-4 py-2 wrap-anywhere opacity-70 text-lg">{description}</p>
+  <p class="px-4 py-2 wrap-anywhere opacity-soft text-lg">{description}</p>
   <div class="flex justify-between items-center gap-3 p-4">
-    <span class="italic align-middle opacity-70"
+    <span class="italic align-middle opacity-soft"
       >{#if error}{error}{:else if formattedDate}last modified: {formattedDate}
         ago{:else if repo == ""}{:else}<Spinner type="classic" />{/if}</span
     >
@@ -218,7 +218,7 @@
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
         <a href={link} target="_blank" title="visit website">
           <svg
-            class="svgIcon transition-opacity opacity-70 hover:opacity-100"
+            class="svgIcon transition-opacity opacity-soft hover:opacity-100"
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 640 640"
             ><!--!Font Awesome Free v7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path
@@ -234,7 +234,7 @@
           title="visit GitHub"
         >
           <svg
-            class="svgIcon transition-opacity opacity-70 hover:opacity-100"
+            class="svgIcon transition-opacity opacity-soft hover:opacity-100"
             role="img"
             viewBox={githubIcon.viewBox}
             xmlns="http://www.w3.org/2000/svg"

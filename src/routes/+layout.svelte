@@ -8,14 +8,68 @@
     import { injectAnalytics } from "@vercel/analytics/sveltekit";
     import { resolve } from '$app/paths';
 
-    import { themeColor } from "$lib/theme";
+    import {
+        DEFAULT_SKY, needsStrongShade, overcast, phaseMinute, PHASES, skyAt, skyVars, STOPS, sunClock, toHex,
+        type Follow, type SkyContext,
+    } from "$lib/sky";
 
     let { children, data } = $props();
-    // Keep the layout's theme across client-side navigation; SSR supplies it once.
-    const initialTheme = untrack(() => data.theme);
-    let hue = $state(initialTheme.hue);
-    let chroma = $state(initialTheme.chroma);
-    let browserColor = $derived(themeColor(hue, chroma));
+    // The server renders the first sky; after that the browser's own clock takes over.
+    const initial = untrack(() => data);
+    let follow = $state<Follow>(DEFAULT_SKY);
+    let picked = $state<number | null>(null); // minute of the day, null = live
+    let now = $state(new Date(initial.now));
+    let timeZone = $state(initial.timeZone);
+    let sun = $derived(sunClock(follow, now, timeZone));
+
+    // Starts out matching Budapest's weather, but works on any sky. A switch should
+    // visibly do something, so light real cover is rounded up.
+    const realCover = initial.cloudCover;
+    const checkedCover = realCover !== null && realCover > 50 ? Math.max(realCover, 75) : 100;
+    let clouds = $state(realCover !== null && realCover > 50);
+    let cover = $derived(clouds ? checkedCover : 0);
+
+    let current = $derived.by(() => {
+        const { sky, phase } = skyAt({ ...sun, now: picked ?? sun.now });
+        return { sky: overcast(sky, cover), phase };
+    });
+
+    const initialVars = Object.entries(untrack(() => skyVars(current.sky, needsStrongShade(current.phase, cover))))
+        .map(([name, value]) => `${name}: ${value};`)
+        .join(" ");
+
+    $effect(() => {
+        for (const [name, value] of Object.entries(skyVars(current.sky, needsStrongShade(current.phase, cover)))) {
+            document.documentElement.style.setProperty(name, value);
+        }
+    });
+
+    onMount(() => {
+        timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        now = new Date();
+        const interval = setInterval(() => (now = new Date()), 30_000);
+        return () => clearInterval(interval);
+    });
+
+    function nextSky() {
+        const next = PHASES[(PHASES.indexOf(current.phase) + 1) % PHASES.length];
+        picked = phaseMinute(sun, next);
+    }
+
+    setContext("sky", {
+        get follow() { return follow; },
+        set follow(value: Follow) { follow = value; picked = null; },
+        get picked() { return picked; },
+        set picked(value: number | null) { picked = value; },
+        get clouds() { return clouds; },
+        set clouds(value: boolean) { clouds = value; },
+        get sun() { return sun; },
+        get cover() { return cover; },
+        get phase() { return current.phase; },
+        get colors() { return current.sky; },
+        realCover,
+        next: nextSky,
+    } satisfies SkyContext);
 
     onMount(() => {
         console.log("%csup", `color: #EE00FF; font-size: x-large`);
@@ -46,40 +100,13 @@
         });
     });
 
-    setContext('getHue', () => hue);
-    setContext('getChroma', () => chroma);
-
-    function setHueSmoothly(newHue: number) {
-        const root = document.documentElement;
-        const currentHue = parseFloat(
-            getComputedStyle(root).getPropertyValue("--hue"),
-        );
-
-        let diff = newHue - currentHue;
-
-        if (diff > 180) {
-            newHue -= 360;
-        } else if (diff < -180) {
-            newHue += 360;
-        }
-
-        root.style.setProperty("--hue", `${newHue}deg`);
-    }
-    function rerollColor() {
-        hue = Math.floor(Math.random() * 360);
-        chroma = Number((Math.random() * 0.1).toFixed(3));
-        setHueSmoothly(hue);
-        document.documentElement.style.setProperty("--chroma", chroma.toString());
-    }
-    setContext('rerollColor', rerollColor);
-
     // keybinds
     onMount(() => {
         const handleKeyPress = (event: KeyboardEvent) => {
             // Ignore if user is typing in an input, textarea, or contenteditable element
             const target = event.target as HTMLElement;
             if (
-                target.tagName === "INPUT" ||
+                target.matches("input:not([type=range], [type=checkbox])") ||
                 target.tagName === "TEXTAREA" ||
                 target.isContentEditable
             ) {
@@ -101,8 +128,11 @@
                 case "a":
                     goto(resolve("/about"));
                     break;
-                case "r":
-                    rerollColor();
+                case "n":
+                    nextSky();
+                    break;
+                case "c":
+                    clouds = !clouds;
                     break;
 
             }
@@ -123,9 +153,12 @@
     setContext('copyToClipboard', copyToClipboard);
 
     // dynamic favicon
-    let faviconUrl = $derived(
-        `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle r="16" cx="16" cy="16" fill="oklch(0.55 ${chroma} ${hue}deg)"/></svg>`)}`,
-    );
+    let faviconUrl = $derived.by(() => {
+        const stops = current.sky
+            .map((color, i) => `<stop offset="${STOPS[i]}%" stop-color="${toHex(color)}"/>`)
+            .join("");
+        return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><linearGradient id="s" x2="0" y2="1">${stops}</linearGradient><circle r="16" cx="16" cy="16" fill="url(#s)"/></svg>`)}`;
+    });
 </script>
 
 <svelte:head>
@@ -137,7 +170,7 @@
     <meta name="description" content="about" />
     <meta name="author" content="gabors0" />
     <meta name="keywords" content="gabors0, about, website" />
-    <meta name="theme-color" content={browserColor} />
+    <meta name="theme-color" content={toHex(current.sky[0])} />
 
     <!-- open graph -->
     <meta property="og:type" content="website" />
@@ -154,49 +187,57 @@
     <meta property="twitter:description" content="about" />
     <meta property="twitter:image" content="https://gs0.me/card.webp" />
 
-    <!-- These values are server-generated numbers, shared with hydration. -->
+    <!-- Generated from numbers in sky.ts, so the first paint already has the right sky. -->
     <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-    {@html `<style>:root { --hue: ${initialTheme.hue}deg; --chroma: ${initialTheme.chroma}; }</style>`}
+    {@html `<style>:root { ${initialVars} }</style>`}
 </svelte:head>
+
+<!--
+    Safari 26+ ignores theme-color and tints its bars from fixed elements touching the
+    screen edges. These paint nothing, and are recreated because it can cache old colors.
+-->
+{#each [["top", toHex(current.sky[0])], ["bottom", toHex(current.sky[3])]] as [edge, color] (edge + color)}
+    <div class="safari-tint" aria-hidden="true" style="{edge}: 0; background-color: {color}"></div>
+{/each}
 
 <header
     class="flex z-99 items-center justify-between w-full h-24 absolute top-0 left-0 *:transition-colors *:duration-100"
 >
     <a
         href={resolve('/')}
-        class="group p-5 cursor-pointer hover:text-white
-    {page.url.pathname === '/' ? 'text-white' : 'text-white/50'}"
+        class="group p-5 cursor-pointer hover:text-white hover:underline underline-offset-4
+    {page.url.pathname === '/' ? 'text-white' : 'text-dim'}"
         >/<span
             class="group-hover:text-white! transition-colors duration-100 {page
                 .url.pathname === '/'
                 ? 'text-white'
-                : 'text-white/75'}">i</span
+                : 'text-hint'}">i</span
         >ndex</a
     >
     <a
         href={resolve('/projects')}
-        class="group p-5 cursor-pointer hover:text-white {page
+        class="group p-5 cursor-pointer hover:text-white hover:underline underline-offset-4 {page
             .url.pathname === '/projects'
             ? 'text-white'
-            : 'text-white/50'}"
+            : 'text-dim'}"
         >/<span
             class="group-hover:text-white! transition-colors duration-100 {page
                 .url.pathname === '/projects'
                 ? 'text-white'
-                : 'text-white/75'}">p</span
+                : 'text-hint'}">p</span
         >rojects</a
     >
     <a
         href={resolve('/about')}
-        class="group p-5 cursor-pointer hover:text-white {page
+        class="group p-5 cursor-pointer hover:text-white hover:underline underline-offset-4 {page
             .url.pathname === '/about'
             ? 'text-white'
-            : 'text-white/50'}"
+            : 'text-dim'}"
         >/<span
             class="group-hover:text-white! transition-colors duration-100 {page
                 .url.pathname === '/about'
                 ? 'text-white'
-                : 'text-white/75'}">a</span
+                : 'text-hint'}">a</span
         >bout</a
     >
 </header>
@@ -207,25 +248,12 @@
 
 <style lang="postcss">
     @reference "../app.css";
-    @property --hue {
-        syntax: "<angle>";
-        inherits: true;
-        initial-value: 0deg;
-    }
-
-    @property --chroma {
-        syntax: "<number>";
-        inherits: true;
-        initial-value: 0.1;
-    }
-
     :global(html) {
         @apply font-ubuntu font-medium;
         min-height: 100%;
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
-        background-color: oklch(0.1 var(--chroma, 0.1) var(--hue, 0deg));
-        transition: --hue 0.5s, --chroma 0.5s;
+        background-color: var(--sky-0);
     }
 
     /* A fixed layer avoids iOS background-attachment repaint/size issues. */
@@ -235,12 +263,7 @@
         inset: 0;
         z-index: -1;
         pointer-events: none;
-        background: radial-gradient(
-                at bottom,
-                oklch(0.25 var(--chroma, 0.1) var(--hue, 0deg)) -50vh,
-                oklch(0.1 var(--chroma, 0.1) var(--hue, 0deg)) 100vh
-            );
-        background-color: oklch(0.1 var(--chroma, 0.1) var(--hue, 0deg));
+        background: var(--sky);
     }
 
     :global(*):focus {
@@ -259,7 +282,17 @@
 
         min-height: 100dvh;
         isolation: isolate;
-        background-color: oklch(0.1 var(--chroma, 0.1) var(--hue, 0deg));
+        background-color: var(--sky-0);
+    }
+
+    .safari-tint {
+        position: fixed;
+        inset-inline: 0;
+        height: 12px; /* Safari skips anything under 11px */
+        z-index: 2147483647;
+        pointer-events: none;
+        -webkit-background-clip: text;
+        background-clip: text; /* no text, so nothing is painted */
     }
 
     main {
@@ -267,7 +300,8 @@
         min-height: 100dvh;
         position: relative;
         view-transition-name: route-shell;
-        overflow-x: clip;
+        /* Entrance animations start lower down; don't let them cause a scrollbar. */
+        overflow: clip;
     }
 
     header {
@@ -280,12 +314,11 @@
     }
 
     :global(.spotlight) {
-       	--highlight-color: 255, 255, 255, 0.05;
         --spotlight-size: 256px;
 
         background-image: radial-gradient(
           circle var(--spotlight-size, 0) at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
-          rgba(var(--highlight-color)),
+          rgb(255 255 255 / var(--spotlight-alpha)),
           transparent
         );
     }

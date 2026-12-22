@@ -28,7 +28,7 @@
 </script>
 
 <div
-  class="w-full flex flex-col select-none opacity-50 flex-1 items-center justify-center *:font-mono *:text-xl *:text-center *:cursor-pointer"
+  class="w-full flex flex-col select-none opacity-dim flex-1 items-center justify-center *:font-mono *:text-xl *:text-center *:cursor-pointer"
 >
   {#if sleeping}
     <span>{animated}</span>

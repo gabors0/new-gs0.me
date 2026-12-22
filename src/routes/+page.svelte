@@ -11,8 +11,8 @@
   import kofiIcon from "$lib/assets/icons/kofi.svg";
   import signalIcon from "$lib/assets/icons/signal.svg";
   import emailIcon from "$lib/assets/icons/email.svg";
-  import copyIcon from "$lib/assets/icons/copy.svg";
-  import externalLinkIcon from "$lib/assets/icons/external-link.svg";
+  import SkyDial from "$lib/SkyDial.svelte";
+  import { formatMinute, type SkyContext } from "$lib/sky";
 
   let { data } = $props();
   let polledViews = $state<number | null>(null);
@@ -69,16 +69,16 @@
     };
   }
   
-  //colors menu
-  let areStatsVisible = $state(false);
+  //sky menu
+  let isSkyPickerOpen = $state(false);
   let isCardObscured = $state(false);
   let homeScreen: HTMLDivElement;
-  let colorMenu: HTMLDivElement;
+  let skyMenu: HTMLDivElement;
 
   onMount(() => {
     // Use actual bounds: Safari's toolbar and text size change the available space.
     function updateCardVisibility() {
-      const menu = colorMenu.getBoundingClientRect();
+      const menu = skyMenu.getBoundingClientRect();
       const cards = Array.from(homeScreen.querySelectorAll<HTMLElement>(".main"))
         .map((card) => card.getBoundingClientRect())
         .filter((rect) => rect.width > 0 && rect.height > 0);
@@ -89,7 +89,7 @@
     }
 
     const observer = new ResizeObserver(updateCardVisibility);
-    observer.observe(colorMenu);
+    observer.observe(skyMenu);
     observer.observe(homeScreen);
     homeScreen.querySelectorAll(".main").forEach((card) => observer.observe(card));
     window.addEventListener("resize", updateCardVisibility);
@@ -104,11 +104,11 @@
       homeScreen.removeEventListener("animationend", updateCardVisibility);
     };
   });
-  let getHue = getContext<() => number>("getHue");
-  let getChroma = getContext<() => number>("getChroma");
-  let hue = $derived(getHue());
-  let chroma = $derived(getChroma());
-  let rerollColor = getContext<() => void>("rerollColor");
+  const sky = getContext<SkyContext>("sky");
+  const clocks = [
+    { follow: "mine", label: "my time" },
+    { follow: "yours", label: "your time" },
+  ] as const;
   let copyToClipboard = getContext<(text: string) => void>("copyToClipboard");
 
   //clock
@@ -139,7 +139,7 @@
       // Ignore if user is typing in an input, textarea, or contenteditable element
       const target = event.target as HTMLElement;
       if (
-        target.tagName === "INPUT" ||
+        target.matches("input:not([type=range], [type=checkbox])") ||
         target.tagName === "TEXTAREA" ||
         target.isContentEditable
       ) {
@@ -153,7 +153,7 @@
 
       switch (event.key.toLowerCase()) {
         case "d":
-          areStatsVisible = !areStatsVisible;
+          isSkyPickerOpen = !isSkyPickerOpen;
           break;
       }
     };
@@ -170,13 +170,13 @@
 <div bind:this={homeScreen} inert={isCardObscured} class="flex flex-col justify-center items-center home-screen fade-main">
   <div
     use:spotlight
-    class="spotlight relative flex flex-col w-[90%] bg-black/30 border border-white/30 bg-blend-darken mx-5 p-5 sm:mx-0 sm:w-[39rem] sm:max-w-[calc(100%-2.5rem)] main {isCardObscured
+    class="spotlight relative flex flex-col w-[90%] bg-panel border border-white/30 mx-5 p-5 sm:mx-0 sm:w-[39rem] sm:max-w-[calc(100%-2.5rem)] main {isCardObscured
       ? 'obscured'
       : ''}"
   >
     <div class="absolute -top-12 right-3">
       <div
-        class="bg-black/30 w-auto border border-b-0 border-white/30 bg-blend-darken p-1"
+        class="bg-panel w-auto border border-b-0 border-white/30 p-1"
       >
         <div
           class="bg-[#050505] w-full h-full border border-white/30 p-1 text-lime-400 text-xl font-segmented select-none"
@@ -216,22 +216,22 @@
           aria-label="github"
           target="_blank"
         >
-          <img src={githubIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" /></a
+          <img src={githubIcon} alt="" class="svgIcon transition-all duration-75 opacity-soft hover:-translate-y-1.5 hover:opacity-100" /></a
         >
         <a
           href="https://x.com/s5underscore5"
           aria-label="x/twitter"
           target="_blank"
-          ><img src={xIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" /></a
+          ><img src={xIcon} alt="" class="svgIcon transition-all duration-75 opacity-soft hover:-translate-y-1.5 hover:opacity-100" /></a
         >
         <a
           href="https://last.fm/user/gabors0"
           aria-label="last.fm"
           target="_blank"
-          ><img src={lastfmIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" /></a
+          ><img src={lastfmIcon} alt="" class="svgIcon transition-all duration-75 opacity-soft hover:-translate-y-1.5 hover:opacity-100" /></a
         >
         <a href="https://ko-fi.com/gabors0" aria-label="ko-fi" target="_blank">
-          <img src={kofiIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" />
+          <img src={kofiIcon} alt="" class="svgIcon transition-all duration-75 opacity-soft hover:-translate-y-1.5 hover:opacity-100" />
         </a>
           <button
             aria-label="copy Signal username, double-click to open in Signal"
@@ -240,7 +240,7 @@
             onclick={() => copyAndFlash(SIGNAL_USERNAME)}
             ondblclick={openSignal}
           >
-            <img src={signalIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" />
+            <img src={signalIcon} alt="" class="svgIcon transition-all duration-75 opacity-soft hover:-translate-y-1.5 hover:opacity-100" />
           </button>
           <button
             aria-label="copy email address, double-click to send an email"
@@ -248,12 +248,12 @@
             class="cursor-pointer"
             onclick={() => copyAndFlash(EMAIL)}
             ondblclick={openMail}
-            ><img src={emailIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" /></button
+            ><img src={emailIcon} alt="" class="svgIcon transition-all duration-75 opacity-soft hover:-translate-y-1.5 hover:opacity-100" /></button
           >
       </div>
     </div>
 
-    <div class="flex flex-row opacity-50 justify-between items-center">
+    <div class="flex flex-row opacity-dim justify-between items-center">
       <p>Gabor Simon</p>
       <div class="flex flex-row items-baseline gap-1">
         <span class="flex flex-row items-baseline mb-0.5">
@@ -268,7 +268,7 @@
   <!-- mobile social links -->
   <div
     use:spotlight
-    class="spotlight relative sm:hidden flex flex-row items-center justify-center gap-x-1 w-[90%] bg-black/30 border border-t-0 border-white/30 bg-blend-darken mx-5 p-5 sm:mx-0 sm:w-xl main {isCardObscured
+    class="spotlight relative sm:hidden flex flex-row items-center justify-center gap-x-1 w-[90%] bg-panel border border-t-0 border-white/30 mx-5 p-5 sm:mx-0 sm:w-xl main {isCardObscured
       ? 'obscured'
       : ''}"
   >
@@ -277,22 +277,22 @@
         aria-label="github"
         target="_blank"
       >
-        <img src={githubIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" /></a
+        <img src={githubIcon} alt="" class="svgIcon transition-all duration-75 opacity-soft hover:-translate-y-1.5 hover:opacity-100" /></a
       >
       <a
         href="https://x.com/s5underscore5"
         aria-label="x/twitter"
         target="_blank"
-        ><img src={xIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" /></a
+        ><img src={xIcon} alt="" class="svgIcon transition-all duration-75 opacity-soft hover:-translate-y-1.5 hover:opacity-100" /></a
       >
       <a
         href="https://last.fm/user/gabors0"
         aria-label="last.fm"
         target="_blank"
-        ><img src={lastfmIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" /></a
+        ><img src={lastfmIcon} alt="" class="svgIcon transition-all duration-75 opacity-soft hover:-translate-y-1.5 hover:opacity-100" /></a
       >
       <a href="https://ko-fi.com/gabors0" aria-label="ko-fi" target="_blank">
-        <img src={kofiIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" />
+        <img src={kofiIcon} alt="" class="svgIcon transition-all duration-75 opacity-soft hover:-translate-y-1.5 hover:opacity-100" />
       </a>
         <button
           aria-label="copy Signal username, double-tap to open in Signal"
@@ -301,7 +301,7 @@
           onclick={() => copyAndFlash(SIGNAL_USERNAME)}
           ondblclick={openSignal}
         >
-          <img src={signalIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" />
+          <img src={signalIcon} alt="" class="svgIcon transition-all duration-75 opacity-soft hover:-translate-y-1.5 hover:opacity-100" />
         </button>
         <button
           aria-label="copy email address, double-tap to send an email"
@@ -309,87 +309,97 @@
           class="cursor-pointer"
           onclick={() => copyAndFlash(EMAIL)}
           ondblclick={openMail}
-          ><img src={emailIcon} alt="" class="svgIcon transition-all duration-75 opacity-70 hover:-translate-y-1.5 hover:opacity-100" /></button
+          ><img src={emailIcon} alt="" class="svgIcon transition-all duration-75 opacity-soft hover:-translate-y-1.5 hover:opacity-100" /></button
         >
   </div>
 </div>
 
-<!-- colors menu -->
-<div bind:this={colorMenu} class="color-menu fixed flex flex-col">
-  <div class="color-controls flex flex-row items-center gap-x-2">
+<!-- sky menu -->
+<div bind:this={skyMenu} class="sky-menu fixed flex flex-col items-start">
+  <div class="sky-controls *:text-lift flex flex-row items-center gap-x-2">
     <button
-      class="cursor-pointer text-white/50 hover:text-white hover:*:text-white transition-colors duration-200"
-      aria-label="reroll color"
-      title="reroll color"
-      onclick={rerollColor}
+      class="cursor-pointer text-hint hover:text-white hover:underline underline-offset-4 transition-colors duration-200"
+      title="next sky"
+      onclick={sky.next}
     >
-      <span class="text-white/75 transition-colors duration-200">r</span>eroll
-      color
+      <span class="text-white">n</span>ext sky
     </button>
-    <span class="text-white/50 select-none">•</span>
+    <span class="text-hint select-none" aria-hidden="true">•</span>
     <button
-      class="cursor-pointer text-white/50 hover:text-white hover:*:text-white transition-colors duration-200"
-      title="color info"
-      aria-expanded={areStatsVisible}
-      aria-controls="color-details"
+      class="cursor-pointer text-hint hover:text-white hover:underline underline-offset-4 transition-colors duration-200"
+      title="choose a sky"
+      aria-expanded={isSkyPickerOpen}
+      aria-controls="sky-picker"
       onclick={() => {
-        areStatsVisible = !areStatsVisible;
+        isSkyPickerOpen = !isSkyPickerOpen;
       }}
     >
-      <span class="text-white/75 transition-colors duration-200">d</span>etails
+      <span class="text-white">d</span>etails
     </button>
   </div>
-  {#if areStatsVisible}
+  {#if isSkyPickerOpen}
     <div
       use:spotlight
-      id="color-details"
-      class="spotlight bg-black/30 border border-white/30 w-full bg-blend-darken mt-3"
+      id="sky-picker"
+      class="spotlight bg-panel border border-white/30 w-full mt-3"
       transition:slide={{ duration: 300 }}
     >
-      <div class="flex flex-row justify-between items-center">
-        <h1 class="text-xl font-semibold p-4">current colors</h1>
-        <a
-          href="https://oklch.fyi/"
-          class="p-4 flex opacity-70 hover:opacity-100 transition-opacity duration-200 hover:underline"
-          target="_blank">about oklch</a
-        >
+      <div class="flex flex-row justify-between items-center gap-x-4 px-4 py-3">
+        <h1 class="text-xl font-semibold">current sky</h1>
+        <p class="opacity-soft tabular-nums">
+          {formatMinute(sky.picked ?? sky.sun.now)}, {sky.phase}
+        </p>
       </div>
-      <hr class="w-full text-white/30" />
-      <div
-        class="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-2 p-3 sm:p-4 [&_p]:text-sm sm:[&_p]:text-lg [&_p]:wrap-anywhere"
-      >
-        <p>from:</p>
-        <p class="font-suse-mono">oklch(0.25 {chroma} {hue})</p>
-        <div class="flex flex-row items-center">
+      <SkyDial />
+      <div class="flex flex-row flex-wrap items-center gap-2 px-4 py-3">
+        {#each clocks as clock (clock.follow)}
           <button
-            aria-label="copy lighter color to clipboard"
-            onclick={() => copyToClipboard(`oklch(0.25 ${chroma} ${hue}deg)`)}
+            class="sky-option px-3 py-1"
+            aria-pressed={sky.picked === null && sky.follow === clock.follow}
+            onclick={() => (sky.follow = clock.follow)}>{clock.label}</button
           >
-            <img src={copyIcon} alt="" class="svgIcon cursor-pointer opacity-70 hover:opacity-100 transition-opacity duration-200" />
-          </button>
-          <a href="https://oklch.com/#0.25,{chroma},{hue},100" target="_blank">
-            <img src={externalLinkIcon} alt="open color in OKLCH" class="svgIcon cursor-pointer opacity-70 hover:opacity-100 transition-opacity duration-200" />
-          </a>
-        </div>
-        <p>to:</p>
-        <p class="font-suse-mono">oklch(0.1 {chroma} {hue})</p>
-        <div class="flex flex-row items-center">
-          <button
-            aria-label="copy darker color to clipboard"
-            onclick={() => copyToClipboard(`oklch(0.1 ${chroma} ${hue}deg)`)}
-          >
-            <img src={copyIcon} alt="" class="svgIcon cursor-pointer opacity-70 hover:opacity-100 transition-opacity duration-200" />
-          </button>
-          <a href="https://oklch.com/#0.1,{chroma},{hue},100" target="_blank">
-            <img src={externalLinkIcon} alt="open color in OKLCH" class="svgIcon cursor-pointer opacity-70 hover:opacity-100 transition-opacity duration-200" />
-          </a>
-        </div>
+        {/each}
+        <label class="clouds flex flex-row items-center gap-2 ml-auto py-1 cursor-pointer text-dim hover:text-white transition-colors duration-200">
+          <input type="checkbox" bind:checked={sky.clouds} />
+          <span><span class="text-hint">c</span>louds</span>
+        </label>
       </div>
+      {#if sky.realCover !== null}
+        <p class="flex flex-row justify-between gap-x-4 px-4 pb-3 text-sm opacity-soft">
+          <span>{sky.realCover}% cloud cover near me</span>
+          <a href="https://open-meteo.com/" target="_blank" class="hover:underline">open-meteo</a>
+        </p>
+      {/if}
     </div>
   {/if}
 </div>
 
 <style>
+  .sky-option {
+    cursor: pointer;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    color: rgb(255 255 255 / var(--hint-alpha));
+    transition: color 200ms, border-color 200ms;
+  }
+  .sky-option:hover {
+    color: white;
+  }
+  .clouds input {
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid rgb(255 255 255 / 0.6);
+    cursor: pointer;
+  }
+  .clouds input:checked {
+    background: white;
+    box-shadow: inset 0 0 0 3px black;
+  }
+  .sky-option[aria-pressed="true"] {
+    color: white;
+    border-color: white;
+  }
+
   .home-screen {
     min-height: 100vh;
     min-height: 100dvh;
@@ -403,18 +413,21 @@
     flex-shrink: 0;
   }
 
-  .color-menu {
+  .sky-menu {
     z-index: 10;
     bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     left: calc(1.25rem + env(safe-area-inset-left, 0px));
     width: min(28rem, calc(100% - 2.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-    max-height: calc(100vh - 8rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    max-height: calc(100dvh - 8rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  #sky-picker {
+    max-height: calc(100vh - 11rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 11rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 
-  .color-menu > div {
+  .sky-menu > div {
     flex-shrink: 0;
   }
 

@@ -1,8 +1,9 @@
+import { getCloudCover } from '$lib/server/weather';
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = () => ({
-    theme: {
-        hue: Math.floor(Math.random() * 360),
-        chroma: Number((Math.random() * 0.1).toFixed(3)),
-    },
+export const load: LayoutServerLoad = async ({ request }) => ({
+    now: Date.now(),
+    // Set by Vercel from the visitor's IP. The browser corrects it after hydration.
+    timeZone: request.headers.get('x-vercel-ip-timezone') ?? 'Europe/Budapest',
+    cloudCover: await getCloudCover(),
 });

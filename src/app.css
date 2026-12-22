@@ -69,14 +69,60 @@
   navigation: auto;
 }
 
+/* The sky. +layout.svelte sets these from src/lib/sky.ts; registering them lets them transition. */
+@property --sky-0 { syntax: "<color>"; inherits: true; initial-value: #05060e; }
+@property --sky-1 { syntax: "<color>"; inherits: true; initial-value: #080d1b; }
+@property --sky-2 { syntax: "<color>"; inherits: true; initial-value: #0e1829; }
+@property --sky-3 { syntax: "<color>"; inherits: true; initial-value: #152438; }
+@property --panel-alpha { syntax: "<number>"; inherits: true; initial-value: 0.3; }
+@property --dim-alpha { syntax: "<number>"; inherits: true; initial-value: 0.5; }
+@property --spotlight-alpha { syntax: "<number>"; inherits: true; initial-value: 0.05; }
+@property --shade-alpha { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --soft-alpha { syntax: "<number>"; inherits: true; initial-value: 0.7; }
+@property --hint-alpha { syntax: "<number>"; inherits: true; initial-value: 0.75; }
+
+:root {
+  --sky: linear-gradient(
+    in oklab,
+    var(--sky-0) 0%,
+    var(--sky-1) 40%,
+    var(--sky-2) 75%,
+    var(--sky-3) 100%
+  );
+  transition-property: --sky-0, --sky-1, --sky-2, --sky-3, --panel-alpha, --dim-alpha, --soft-alpha, --hint-alpha,
+    --spotlight-alpha, --shade-alpha;
+  transition-duration: 0.8s;
+}
+/* Keep up with the finger while the sun is being dragged. */
+:root[data-dragging-sun] {
+  /* The shadow steps up between skies, so it alone still fades. */
+  transition-property: --shade-alpha;
+}
+
+/* These get stronger as the sky gets brighter, to keep white text readable. */
+/* For text straight on the sky: lifts the letters off a light one, gone at night. */
+@utility text-lift {
+  --shade: rgb(0 0 0 / var(--shade-alpha));
+  text-shadow: 0 0 2px var(--shade), 0 0 6px var(--shade);
+}
+@utility bg-panel {
+  background-color: rgb(0 0 0 / var(--panel-alpha));
+}
+@utility text-dim {
+  color: rgb(255 255 255 / var(--dim-alpha));
+}
+@utility text-hint {
+  color: rgb(255 255 255 / var(--hint-alpha));
+}
+@utility opacity-soft {
+  opacity: var(--soft-alpha);
+}
+@utility opacity-dim {
+  opacity: var(--dim-alpha);
+}
+
 ::view-transition {
-  background: radial-gradient(
-      at bottom,
-      oklch(0.25 var(--chroma, 0.1) var(--hue, 0deg)) -50vh,
-      oklch(0.1 var(--chroma, 0.1) var(--hue, 0deg)) 100vh
-    )
-    fixed;
-  background-color: oklch(0.1 var(--chroma, 0.1) var(--hue, 0deg));
+  background: var(--sky-0) var(--sky);
 }
 
 ::view-transition-group(route-shell) {
@@ -178,7 +224,7 @@
 }
 
 @media (pointer: coarse) {
-  .color-controls button {
+  .sky-controls button {
     min-height: 44px;
   }
   a:has(.svgIcon), button:has(.svgIcon) {

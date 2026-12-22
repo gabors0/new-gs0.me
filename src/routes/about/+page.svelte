@@ -1,9 +1,12 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { getContext, onMount } from "svelte";
   import { spotlight } from "$lib/actions/spotlight.js";
   import Cat from "$lib/Cat.svelte";
   import SectionTitle from "$lib/SectionTitle.svelte";
+  import { horizonInk, toHex, type SkyContext } from "$lib/sky";
   import Spinner from "$lib/Spinner.svelte";
+
+  const sky = getContext<SkyContext>("sky");
 
   const commitsUrl =
     "https://api.github.com/repos/gabors0/new-gs0.me/commits?per_page=1";
@@ -72,11 +75,11 @@
 >
   <div
     use:spotlight
-    class="spotlight flex flex-col bg-black/30 border border-white/30 bg-blend-darken fade-left"
+    class="spotlight flex flex-col bg-panel border border-white/30 fade-left"
   >
     <h1 class="font-semibold p-3 text-2xl text-center text-white/90">about me</h1>
     <hr class="w-full text-white/30" />
-    <div class="p-8 opacity-70 text-lg">
+    <div class="p-8 opacity-soft text-lg">
       <p>
         I'm an 18 year old mostly self-taught student/developer from Hungary,
         currently mainly learning frontend since I love UI design!
@@ -90,14 +93,14 @@
   </div>
   <div
     use:spotlight
-    class="spotlight flex flex-col bg-black/30 border border-white/30 bg-blend-darken fade-right"
+    class="spotlight flex flex-col bg-panel border border-white/30 fade-right"
   >
     <h1 class="font-semibold p-3 text-2xl text-center text-white/90">
       about this site
     </h1>
     <hr class="w-full text-white/30" />
     <!--//////////////////-->
-    <p class="p-3 text-center text-lg opacity-70"></p>
+    <p class="p-3 text-center text-lg opacity-soft"></p>
     <div class="flex md:flex-row flex-col justify-between">
       <div
         class="flex items-center justify-center gap-x-1.5 md:w-full text-4xl text-center px-3 pt-3 pb-6"
@@ -106,7 +109,7 @@
           href="https://svelte.dev"
           target="_blank"
           aria-label="svelte.dev"
-          class="opacity-70 hover:opacity-100 transition-opacity"
+          class="opacity-soft hover:opacity-100 transition-opacity"
           ><svg
             class="svgIcon transition-transform"
             viewBox="0 0 99 119"
@@ -121,7 +124,7 @@
           href="https://tailwindcss.com/"
           target="_blank"
           aria-label="tailwind css"
-          class="opacity-70 hover:opacity-100 transition-opacity"
+          class="opacity-soft hover:opacity-100 transition-opacity"
           ><svg
             class="svgIcon transition-transform"
             xmlns="http://www.w3.org/2000/svg"
@@ -143,7 +146,7 @@
           href="https://vercel.com"
           target="_blank"
           aria-label="vercel"
-          class="opacity-70 hover:opacity-100 transition-opacity"
+          class="opacity-soft hover:opacity-100 transition-opacity"
           ><svg
             class="svgIcon transition-transform"
             xmlns="http://www.w3.org/2000/svg"
@@ -192,7 +195,10 @@
       >
         <span class="bg-white text-black">#ffffff</span>
         <span class="bg-black text-white">#000000</span>
-        <span class="oklch-gradient max-w-full wrap-anywhere">oklch(0.2 0.1 1-360)</span>
+        <span class="sky-swatch flex flex-col" title="the current sky, top to bottom">
+          <span>{toHex(sky.colors[0])}</span>
+          <span style:color={horizonInk(sky.colors)}>{toHex(sky.colors[3])}</span>
+        </span>
       </div>
     </div>
     <!--//////////////////-->
@@ -211,7 +217,7 @@
     </div>
   </div>
   <div
-    class="fade-ascii md:col-span-2 pb-4! lg:pb-0 flex h-full items-center justify-center text-white/30 text-sm sm:text-base"
+    class="fade-ascii md:col-span-2 pb-4! lg:pb-0 flex h-full items-center justify-center text-dim text-lift text-sm sm:text-base"
   >
     {#if repo}
       <div
@@ -222,13 +228,13 @@
         <a
           href={`https://github.com/gabors0/new-gs0.me/commit/${repo.latestCommitShortHash}`}
           target="_blank"
-          class="font-suse-mono text-white/30 hover:text-white/90 hover:underline decoration-2 underline-offset-4 transition-colors"
+          class="font-suse-mono text-dim hover:text-white/90 hover:underline decoration-2 underline-offset-4 transition-colors"
         >
           {repo.latestCommitShortHash}
         </a>
       </div>
     {:else if repoError}
-      <span>{repoError}</span>
+      <span class="px-3">{repoError}</span>
     {:else}
       <Spinner type="classic" />
     {/if}
@@ -236,23 +242,8 @@
 </div>
 
 <style>
-  .oklch-gradient {
-    background: linear-gradient(
-      to right,
-      oklch(0.3 0.12 1) 0%,
-      oklch(0.3 0.12 30) 8.33%,
-      oklch(0.3 0.12 60) 16.67%,
-      oklch(0.3 0.12 90) 25%,
-      oklch(0.3 0.12 120) 33.33%,
-      oklch(0.3 0.12 150) 41.67%,
-      oklch(0.3 0.12 180) 50%,
-      oklch(0.3 0.12 210) 58.33%,
-      oklch(0.3 0.12 240) 66.67%,
-      oklch(0.3 0.12 270) 75%,
-      oklch(0.3 0.12 300) 83.33%,
-      oklch(0.3 0.12 330) 91.67%,
-      oklch(0.3 0.12 360) 100%
-    );
+  .sky-swatch {
+    background: var(--sky);
   }
   @keyframes fadeSplitTransform {
     0% {
