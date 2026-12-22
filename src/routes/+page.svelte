@@ -37,6 +37,14 @@
   let isCopied = $state(false);
   let copiedTimeout: ReturnType<typeof setTimeout> | undefined;
 
+  // hovering an icon turns the heading into that handle
+  let preview = $state<"signal" | "email" | null>(null);
+
+  function showPreview(event: PointerEvent, handle: "signal" | "email") {
+    // taps also fire pointerenter, but only a mouse can hover
+    if (event.pointerType === "mouse") preview = handle;
+  }
+
   function copyAndFlash(text: string) {
     copyToClipboard(text);
     isCopied = true;
@@ -167,6 +175,18 @@
   });
 </script>
 
+<!-- heading text that brightens when the heading is hovered -->
+{#snippet lit(text: string)}
+  <span class="relative inline-block">
+    <span class="bg-linear-to-b from-white/90 to-white/60 bg-clip-text text-transparent">{text}</span>
+    <span
+      aria-hidden="true"
+      class="absolute inset-0 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+      >{text}</span
+    >
+  </span>
+{/snippet}
+
 <div bind:this={homeScreen} inert={isCardObscured} class="flex flex-col justify-center items-center home-screen fade-main">
   <div
     use:spotlight
@@ -196,16 +216,29 @@
             : 'hover:tracking-wider'}"
         >
           {#key isCopied}
-            <span class="relative inline-block col-start-1 row-start-1 justify-self-start" transition:swap>
-              <span class="bg-linear-to-b from-white/90 to-white/60 bg-clip-text text-transparent">
-                {isCopied ? "copied!" : "gabors0"}
-              </span>
-              <span
-                aria-hidden="true"
-                class="absolute inset-0 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100"
-              >
-                {isCopied ? "copied!" : "gabors0"}
-              </span>
+            <span class="inline-flex col-start-1 row-start-1 justify-self-start" transition:swap>
+              {#if isCopied}
+                {@render lit("copied!")}
+              {:else}
+                <span
+                  aria-hidden={preview !== "signal"}
+                  class="inline-block overflow-hidden transition-[width] duration-150 motion-reduce:transition-none"
+                  style:width={preview === "signal" ? "1ch" : "0ch"}>{@render lit("@")}</span
+                >
+                {@render lit("gabors")}
+                <span class="inline-grid *:col-start-1 *:row-start-1">
+                  {#if preview === "signal"}
+                    <span transition:fade={{ duration: 150 }}>{@render lit(".99")}</span>
+                  {:else}
+                    <span class="inline-flex" transition:fade={{ duration: 150 }}>
+                      {@render lit("0")}
+                      {#if preview === "email"}
+                        <span transition:fade={{ duration: 150 }}>{@render lit("@proton.me")}</span>
+                      {/if}
+                    </span>
+                  {/if}
+                </span>
+              {/if}
             </span>
           {/key}
           <span class="sr-only" aria-live="polite">{isCopied ? "copied to clipboard" : ""}</span>
@@ -237,6 +270,8 @@
             aria-label="copy Signal username, double-click to open in Signal"
             title="@gabors.99 (click to copy, double-click to open)"
             class="cursor-pointer"
+            onpointerenter={(event) => showPreview(event, "signal")}
+            onpointerleave={() => (preview = null)}
             onclick={() => copyAndFlash(SIGNAL_USERNAME)}
             ondblclick={openSignal}
           >
@@ -246,6 +281,8 @@
             aria-label="copy email address, double-click to send an email"
             title="gabors0@proton.me (click to copy, double-click to email)"
             class="cursor-pointer"
+            onpointerenter={(event) => showPreview(event, "email")}
+            onpointerleave={() => (preview = null)}
             onclick={() => copyAndFlash(EMAIL)}
             ondblclick={openMail}
             ><img src={emailIcon} alt="" class="svgIcon transition-all duration-75 opacity-soft hover:-translate-y-1.5 hover:opacity-100" /></button
