@@ -46,7 +46,7 @@
       title: "instally",
       license: "MIT",
       description: "a macOS-style drag-and-drop appimage installer for linux made with anomalyco/rune",
-      link: "",
+      link: "https://flatpark.org/apps/io.github.gabors0.Instally/",
       repo: "instally",
       stack: "rust",
     }
